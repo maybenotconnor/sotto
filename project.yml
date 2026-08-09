@@ -9,6 +9,10 @@ settings:
     SWIFT_VERSION: "6.0"
     SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
     DEVELOPMENT_TEAM: XV3864F3BP
+    # Automatic signing: Xcode registers App IDs and manages profiles for every
+    # target (incl. distribution at archive time). Ticking the box in Xcode's UI
+    # instead would be silently reverted by the next `xcodegen generate`.
+    CODE_SIGN_STYLE: Automatic
 packages:
   FluidAudio:
     url: https://github.com/FluidInference/FluidAudio
