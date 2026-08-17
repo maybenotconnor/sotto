@@ -2,10 +2,9 @@
 
 One merged block for the ASC **App Review Information → Notes** field (4,000-char
 limit): the 2.5.4/2.5.14 framing plus the seven answers from the 2026-08-14
-Guideline 2.1 information request, deduplicated. The Resolution Center reply
-itself stays short (template at the bottom) with the physical-device screen
-recording attached. No demo account (no accounts exist). Before pasting,
-replace `26.x` with the exact iOS version from Settings → General → About.
+Guideline 2.1 information request, deduplicated. The complete Resolution Center
+reply (all seven points answered inline, screen recording attached) is at the
+bottom. No demo account (no accounts exist). Device OS at submission: iOS 26.6.
 
 ---
 
@@ -27,7 +26,7 @@ transcript and notes, then sharing and deletion. The app has no account
 registration or login, no paid content or subscriptions, and no
 user-generated content shared between users.
 
-TESTED ON: iPhone Air, iOS 26.x (primary physical device — two-plus weeks of
+TESTED ON: iPhone Air, iOS 26.6 (primary physical device — two-plus weeks of
 daily real-world use, plus the store-signed TestFlight build); iPhone 17 Pro
 Max and iPad Pro 13-inch simulators (iOS 26.5); 380-test automated suite.
 
@@ -65,19 +64,66 @@ locale support. REGULATED INDUSTRY / PROTECTED MATERIAL: not applicable.
 
 ---
 
-## Resolution Center reply template (short)
+## Resolution Center reply (complete — paste with the recording attached)
 
-> Thank you for the review. The screen recording (item 1) is attached,
-> captured on a physical iPhone running the latest iOS, starting at first
-> launch and covering the typical user flow including all permission prompts.
-> The remaining requested information (items 2–7: devices tested,
-> functionality and audience, setup instructions, external services, regional
-> consistency, and regulated-industry status) has been added to the App
-> Review Information → Notes field as instructed. In brief: no accounts or
-> logins exist; core functionality is entirely on-device with no required
-> external services; the app functions identically in all regions; and no
-> regulated industry or protected material is involved. Happy to provide
-> anything further.
+> Thank you for the review. Responses below, numbered to match your request.
+> This information has also been added to the App Review Information → Notes
+> field for future submissions, as instructed.
+>
+> 1. Screen recording: attached. Captured on a physical iPhone running
+> iOS 26.6, beginning at first launch. It shows the full typical flow:
+> onboarding including the recording-consent page, the microphone and
+> notification permission prompts, the one-time on-device speech model
+> download, starting a listening session (note the system orange microphone
+> indicator and the lock-screen Live Activity with its pause control), a
+> conversation being detected, and the resulting on-device transcript and
+> generated notes, followed by sharing and deletion. The app has no account
+> registration or login, no paid content or subscriptions, and no
+> user-generated content shared between users — recordings are private
+> local files.
+>
+> 2. Devices and operating systems tested: iPhone Air running iOS 26.6
+> (primary physical device — tested in daily real-world use for over two
+> weeks, including the store-signed TestFlight build), plus iPhone 17 Pro
+> Max and iPad Pro 13-inch simulators on iOS 26.5. A 380-test automated
+> suite runs against every release.
+>
+> 3. Functions and target audience: Sotto is a meeting notetaker for
+> professionals who want notes without taking them by hand. The user taps
+> Start before a meeting; on-device voice activity detection records only
+> while people are actually speaking, each conversation is transcribed
+> on-device, and brief meeting notes are generated on-device. The problem it
+> solves: capturing decisions and action items from spoken conversations
+> without manual note-taking, while keeping audio private. Recording is
+> always user-initiated and runs only until the user stops it.
+>
+> 4. Setup and access instructions: no login or credentials exist. Complete
+> onboarding (accept the recording-responsibility page, allow microphone),
+> download the speech model when offered, tap Start, speak for about 30
+> seconds, then remain silent for about a minute (45-second silence
+> timeout); the conversation appears on the home screen with its transcript
+> and notes. Sample files are not needed — any nearby speech produces a
+> conversation.
+>
+> 5. External services: none are required for core functionality, which runs
+> entirely on-device using Apple frameworks (SpeechAnalyzer for
+> transcription, Foundation Models for notes, and a bundled CoreML
+> voice-activity model). The developer operates no servers, and the app has
+> no accounts, analytics, or tracking. Optional, off-by-default integrations,
+> each configured by the user with their own account or API key: iCloud
+> Drive (transcript backup), Deepgram (optional cloud transcription),
+> OpenAI / Anthropic / OpenRouter or a user-specified server (optional cloud
+> summaries), and WebDAV (optional backup to the user's own server).
+>
+> 6. Regional differences: none. The app functions identically in all
+> regions. On-device transcription language availability follows Apple's
+> SpeechAnalyzer locale support on the user's device. Onboarding reminds
+> users that recording-consent laws vary by region and requires them to
+> accept responsibility for lawful use.
+>
+> 7. Regulated industries / protected material: not applicable. Sotto
+> operates in no regulated industry and contains no third-party protected
+> material.
 
 ## Also on the app record (D14) — done
 
