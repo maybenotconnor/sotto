@@ -52,6 +52,9 @@ targets:
       path: Sotto/Info.plist
       properties:
         CFBundleDisplayName: Sotto
+        # Build number — must be unique per upload for version 1.0 and identical in
+        # both targets (App Store validation rejects a mismatched extension).
+        CFBundleVersion: "2"
         # Standard HTTPS/OS crypto only — exempt; answers the export-compliance
         # question at upload instead of per-build in App Store Connect.
         ITSAppUsesNonExemptEncryption: false
@@ -106,6 +109,7 @@ targets:
       path: SottoWidgets/Info.plist
       properties:
         CFBundleDisplayName: Sotto
+        CFBundleVersion: "2"
         ITSAppUsesNonExemptEncryption: false
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension

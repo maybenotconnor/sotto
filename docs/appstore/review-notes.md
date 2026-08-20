@@ -2,9 +2,16 @@
 
 One merged block for the ASC **App Review Information → Notes** field (4,000-char
 limit): the 2.5.4/2.5.14 framing plus the seven answers from the 2026-08-14
-Guideline 2.1 information request, deduplicated. The complete Resolution Center
-reply (all seven points answered inline, screen recording attached) is at the
-bottom. No demo account (no accounts exist). Device OS at submission: iOS 26.6.
+Guideline 2.1 information request, deduplicated. Resolution Center replies (round
+1 sent 2026-08-19; round 2 below) are at the bottom. No demo account (no accounts
+exist). Device OS at submission: iOS 26.6.
+
+**Round 2 (rejection of 2026-08-20)** — three issues, all addressed in build
+1.0 (2): 5.1.1(iv) permission-priming button renamed "Allow access" → "Continue"
+(code change); 2.1 Omi hardware demo video (shot list below, link goes in App
+Review Information → demo video field AND the reply); Guideline 5 China/OpenAI
+metadata → China mainland storefront deselected in Availability (no metadata
+change needed; OpenAI stays in the description everywhere else).
 
 ---
 
@@ -64,7 +71,52 @@ locale support. REGULATED INDUSTRY / PROTECTED MATERIAL: not applicable.
 
 ---
 
-## Resolution Center reply (complete — paste with the recording attached)
+## Round 2 — Resolution Center reply (2026-08-20 rejection)
+
+Prerequisites before sending: build 1.0 (2) uploaded and selected on the version
+page; China mainland deselected (App Store Connect → Distribution → Pricing and
+Availability → edit territories → untick China mainland → Save); Omi demo video
+filmed per the shot list below, uploaded unlisted, link pasted into App Review
+Information → demo video field.
+
+> Thank you for the review. Responses to all three issues, addressed together:
+>
+> 1. Guideline 5.1.1(iv) — the pre-permission screen's button has been renamed
+> from "Allow access" to "Continue", as instructed. The fix is in the newly
+> uploaded build 1.0 (2), which is now the build on this submission.
+>
+> 2. Guideline 2.1 — a demo video is linked in the App Review Information
+> section. It shows, in one continuous take, both the Omi wearable and the app
+> running on a physical iPhone: the initial pairing between the app and the
+> Omi, the full workflow with the hardware (starting a session, speaking near
+> the Omi, the resulting transcript and notes), and the app continuing to
+> capture over Bluetooth while backgrounded with the phone locked (lock-screen
+> Live Activity visible). For context: the Omi is an optional accessory — no
+> feature requires it, and the app is fully functional with the iPhone
+> microphone alone, as shown in the previously attached screen recording.
+>
+> 3. Guideline 5 — we have deselected the China mainland storefront in the
+> Availability settings, so the app will not be distributed in China. No app
+> functionality or metadata was changed for other storefronts.
+
+### Omi demo video — shot list (Apple's four required elements)
+
+Film with a second camera so the phone screen and the Omi pendant are both in
+frame the whole time. Rough is fine; one continuous take avoids "edited around
+the failure" suspicion.
+
+1. **Pairing:** open Sotto with the Omi unpaired (forget it first if needed),
+   go to the Omi section in Settings, show the app discovering and connecting
+   to the pendant.
+2. **Full workflow:** start a listening session, speak near the Omi for ~30 s,
+   stay silent ~1 min, open the detected conversation — transcript + notes.
+3. **Background Bluetooth:** during a session, lock the phone (show the
+   lock-screen Live Activity), keep speaking near the Omi, then unlock and
+   show the speech captured while locked.
+4. Keep the orange mic/Bluetooth indicators visible when possible — they
+   support the 2.5.14 story.
+
+## Round 1 — Resolution Center reply (sent 2026-08-19, kept for the record)
 
 > Thank you for the review. Responses below, numbered to match your request.
 > This information has also been added to the App Review Information → Notes

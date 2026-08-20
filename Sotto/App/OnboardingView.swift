@@ -48,7 +48,7 @@ struct OnboardingView: View {
             icon: "mic.circle.fill", tint: .red,
             title: "Permissions",
             body: "Sotto needs the microphone to listen, and uses quiet notifications to tell you when a phone call paused listening.",
-            button: "Allow access") {
+            button: "Continue") {
                 Task {
                     _ = await AVAudioApplication.requestRecordPermission()
                     _ = try? await UNUserNotificationCenter.current()
