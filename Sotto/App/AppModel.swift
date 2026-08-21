@@ -101,6 +101,11 @@ final class AppModel {
     /// small status line on the home screen and cleared when the user dismisses it. nil =
     /// nothing restored / not run yet.
     private(set) var restoreStatus: String?
+    /// Observation tick, +1 per terminal (done/failed) transcription transition — the
+    /// `pipeline.finalizedCount` idiom, for the transition the QUEUE initiates rather than
+    /// the recorder: an open `ConversationDetailView` `.task(id:)`s on this to re-read its
+    /// segment's state, since its `@State` seed can't otherwise learn the queue settled.
+    private(set) var transcriptionSettledCount = 0
     let settings = SettingsStore()
     private var setupTask: Task<Void, Never>?
     private var observer: AudioSessionObserver?
@@ -288,14 +293,23 @@ final class AppModel {
         await task.value
     }
 
+    /// Terminal-transition propagation (the queue settled a job on its own — no user action):
+    /// bump the open detail view's reload tick, then re-read loaded history so home rows move
+    /// off "Transcribing…". Called from the queue's transition handler AFTER the day-index
+    /// write is final (post-retention), so both readers see the settled state.
+    func transcriptionSettled() async {
+        transcriptionSettledCount += 1
+        await refreshLoadedHistory()
+    }
+
     /// M9 unified home: re-reads `_day.json` for every already-loaded section (called where
     /// `refreshTodaySummary()` used to be — a finalize, delete, or scenePhase-active event),
     /// and prepends today's section if it now has content and isn't already loaded (a day
     /// with no folder yet at launch never entered the initial page).
     ///
     /// Only today is prepended; a non-loaded OLDER day gaining content retroactively
-    /// (midnight-spanning finalize, rare) surfaces on the next pull-to-refresh or relaunch —
-    /// accepted.
+    /// (midnight-spanning finalize, rare) surfaces on the next relaunch or restore —
+    /// accepted (pull-to-refresh runs this same refresh, so it can't surface one either).
     func refreshLoadedHistory() async {
         let previous = historyTask
         let task = Task {
@@ -414,8 +428,9 @@ final class AppModel {
             m4aURL: m4aURL, transcriptionState: "queued", backend: nil, wordCount: nil)
         await refreshLoadedHistory()
         await queue.retry(m4aURL: m4aURL)
-        // The transition handler writes the terminal state to the day index but does not
-        // refresh loaded history on its own, so pick up done/failed-again here.
+        // The transition handler refreshes loaded history itself now, but from an
+        // unstructured Task with no ordering guarantee against this call — keep the
+        // deterministic pick-up of done/failed-again before returning to the caller.
         await refreshLoadedHistory()
     }
 
@@ -837,7 +852,7 @@ final class AppModel {
             // default; transcripts are never touched here). Synchronous @Sendable — the
             // queue actor must not be re-entered mid-notification — so each side effect is
             // dispatched into its own Task.
-            await transcriptionQueue.setTransitionHandler { transition in
+            await transcriptionQueue.setTransitionHandler { [weak self] transition in
                 Task {
                     let wordCount = transition.result.map {
                         $0.text.split { $0.isWhitespace || $0.isNewline }.count
@@ -865,6 +880,13 @@ final class AppModel {
                     if transition.job.state == .done {
                         SyncSinkRegistry.upsert(m4aURL: transition.job.m4aURL, settings)
                     }
+                    // Natural-completion propagation (reported bug): the index write above is
+                    // invisible to loaded views on its own — when the queue settles a job the
+                    // user didn't touch, nothing else re-reads _day.json (retry/re-transcribe
+                    // refresh for themselves). After the index is final (post-retention),
+                    // tick + refresh so the home rows AND an open detail move off
+                    // "Transcribing…" without a navigation round trip.
+                    await self?.transcriptionSettled()
                 }
             }
 

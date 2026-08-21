@@ -67,6 +67,12 @@ struct ConversationDetailView: View {
                 audioExists = FileManager.default.fileExists(atPath: m4aURL.path)
                 if audioExists { player.load(url: m4aURL) }
             }
+            // Natural-completion propagation (reported bug): the @State seed above is a
+            // one-shot copy, and only the Retry/Re-transcribe buttons ever re-read it — a
+            // conversation left open while the QUEUE settled its job sat on "Transcribing…"
+            // until reopened. Re-fires per terminal transition (and harmlessly on first
+            // appearance, like the home screen's finalizedCount task).
+            .task(id: model.transcriptionSettledCount) { await reloadTranscriptionState() }
             // Titles are single-line, so a newline means the user pressed Return in the wrapping
             // field: strip the newline(s) and end editing. We deliberately do NOT commit here —
             // committing on every keystroke reverts a transiently-empty field (you could never

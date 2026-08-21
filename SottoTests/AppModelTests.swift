@@ -252,6 +252,97 @@ struct AppModelTests {
         #expect(model.historySections[0].index.segments[0].transcriptionState != "done")
     }
 
+    /// Natural-completion fix (reported bug): when the QUEUE ITSELF settles a job — no user
+    /// action involved — loaded history must move off "Transcribing…" on its own. The
+    /// transition handler wrote the terminal state to `_day.json` but nothing refreshed
+    /// `historySections`, so the home row (and any open detail) sat on "queued" until the
+    /// user navigated out and back in. Drives a real terminal transition through the real
+    /// queue: a job whose CAF and m4a are both gone fails immediately in `step()`'s Phase 1 —
+    /// deterministic, the sole terminal path with no transcription-backend dependency (the
+    /// sim's on-device backend throws ENVIRONMENTAL errors, which block the drain without
+    /// ever firing the handler).
+    @Test func naturalTerminalTransitionRefreshesLoadedHistory() async throws {
+        let (model, m4aURL, dir) = try await queuedSegmentModel(prefix: "NaturalCompletion")
+        #expect(model.historySections[0].index.segments[0].transcriptionState == "queued")
+
+        let queue = try #require(model.queue)
+        await queue.enqueue(FinalizedSegment(
+            cafURL: dir.appendingPathComponent("09-15-30.caf"), m4aURL: m4aURL,
+            startDate: model.historySections[0].index.segments[0].startTime,
+            duration: 30, speechDuration: 30))
+        await queue.drain()
+
+        // The handler's side effects run in their own unstructured Task — poll, bounded.
+        let deadline = ContinuousClock.now + .seconds(5)
+        while ContinuousClock.now < deadline,
+              model.historySections.first?.index.segments.first?.transcriptionState != "failed" {
+            try? await Task.sleep(for: .milliseconds(20))
+        }
+        // Pin each hop separately so a regression localizes itself: terminal job state,
+        // then the handler's index write, then the refresh this fix adds.
+        let job = await queue.jobs.first { $0.m4aURL == m4aURL }
+        #expect(job?.state == .failed)
+        let indexed = await model.dayIndex?.index(forDay: dir)?.segments.first?.transcriptionState
+        #expect(indexed == "failed")
+        #expect(model.historySections[0].index.segments[0].transcriptionState == "failed")
+        await queue.removeJob(m4aURL: m4aURL)   // keep the shared persisted job store clean
+    }
+
+    /// The open-detail half of the same bug: `ConversationDetailView` mirrors its state into
+    /// `@State` seeded once at init, so a refreshed `historySections` alone can't reach an
+    /// already-pushed detail view. `transcriptionSettledCount` is the observable tick the
+    /// detail's `.task(id:)` reloads on — the `pipeline.finalizedCount` idiom. One bump per
+    /// terminal transition.
+    @Test func naturalTerminalTransitionBumpsSettledCount() async throws {
+        let (model, m4aURL, dir) = try await queuedSegmentModel(prefix: "SettledCount")
+        #expect(model.transcriptionSettledCount == 0)
+
+        let queue = try #require(model.queue)
+        await queue.enqueue(FinalizedSegment(
+            cafURL: dir.appendingPathComponent("09-15-30.caf"), m4aURL: m4aURL,
+            startDate: Date(), duration: 30, speechDuration: 30))
+        await queue.drain()
+
+        let deadline = ContinuousClock.now + .seconds(5)
+        while ContinuousClock.now < deadline, model.transcriptionSettledCount == 0 {
+            try? await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(model.transcriptionSettledCount == 1)
+        await queue.removeJob(m4aURL: m4aURL)   // keep the shared persisted job store clean
+    }
+
+    /// Shared seed for the natural-completion tests: one segment indexed as "queued" on
+    /// yesterday's day (so refreshLoadedHistory's separate "prepend today" branch stays out
+    /// of it), audio deliberately absent so the launch salvage sweep can't enqueue anything.
+    private func queuedSegmentModel(prefix: String) async throws -> (AppModel, URL, URL) {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("\(prefix)Tests-\(UUID().uuidString)")
+        let dayFormatter = DateFormatter()
+        dayFormatter.locale = Locale(identifier: "en_US_POSIX")
+        dayFormatter.calendar = Calendar(identifier: .gregorian)
+        dayFormatter.dateFormat = "yyyy-MM-dd"
+        let day = Calendar.current.date(byAdding: .day, value: -1, to: Date())!
+        let dir = root.appendingPathComponent(dayFormatter.string(from: day), isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let m4aURL = dir.appendingPathComponent("09-15-30.m4a")
+
+        let store = DayIndexStore(rootDirectory: root)
+        await store.recordQueuedSegment(m4aURL: m4aURL, startTime: day, duration: 30)
+
+        let model = AppModel(
+            assetInstaller: FakeAssetInstaller(installed: true), segmentRootOverride: root)
+        await model.ensureSetUp()
+        // The queue persists to the sim container's REAL Application Support store, shared by
+        // every test that constructs an AppModel. A leaked pending job (retranscribe's
+        // environmental block leaves one) would head the drain and stop it (`.blocked`)
+        // before this test's job is ever stepped — purge so the drain reaches ours.
+        if let queue = model.queue {
+            for job in await queue.jobs { await queue.removeJob(m4aURL: job.m4aURL) }
+        }
+        await model.loadInitialHistory()
+        return (model, m4aURL, dir)
+    }
+
     /// Gray-highlight fix: HomeRow identity must be globally unique across the flattened
     /// history List. Segment ids were "s-<HH-mm-ss>" with no day component, so two
     /// conversations at the same wall-clock time on different days collided to the same

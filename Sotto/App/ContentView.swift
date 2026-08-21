@@ -158,7 +158,14 @@ private struct HomeScreen: View {
         }
         .listStyle(.plain)
         .environment(\.editMode, $editMode)
-        .refreshable { await model.loadInitialHistory() }
+        // refreshLoadedHistory, NOT loadInitialHistory: the full reload resets paging —
+        // dropping every load-more page and the scroll position (same collapse the guarded
+        // .task below exists to avoid) — and its near-instant return raced UIRefreshControl's
+        // begin-refresh transition, stranding a static spinner over the hero card (reported
+        // bug). The refresh re-reads every loaded day and picks up a new "today"; a
+        // not-yet-loaded OLDER day gaining content surfaces on relaunch (accepted, see
+        // refreshLoadedHistory's doc).
+        .refreshable { await model.refreshLoadedHistory() }
         .task {
             // `.task` re-fires every time this view reappears — including popping back from a
             // detail push. Re-running the initial load there resets paging to the first page,
