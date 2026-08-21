@@ -85,7 +85,7 @@ Information → demo video field.
 > from "Allow access" to "Continue", as instructed. The fix is in the newly
 > uploaded build 1.0 (2), which is now the build on this submission.
 >
-> 2. Guideline 2.1 — a demo video is linked in the App Review Information
+> 2. Guideline 2.1 — a demo video is uploaded in the App Review Information
 > section. It shows, in one continuous take, both the Omi wearable and the app
 > running on a physical iPhone: the initial pairing between the app and the
 > Omi, the full workflow with the hardware (starting a session, speaking near
